@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#112630"/>
+      <stop offset="1" stop-color="#08141b"/>
+    </linearGradient>
+    <clipPath id="clip"><rect width="256" height="256" rx="56"/></clipPath>
+  </defs>
+  <g clip-path="url(#clip)">
+    <rect width="256" height="256" fill="url(#bg)"/>
+    <rect x="3" y="3" width="250" height="250" rx="53" fill="none" stroke="#d9b76a" stroke-opacity="0.18" stroke-width="1.5"/>
+
+    <!-- Outer astrolabe ring & cardinal diamond pips -->
+    <circle cx="128" cy="128" r="90" fill="none" stroke="#d9b76a" stroke-opacity="0.34" stroke-width="1.75"/>
+    <g fill="#d9b76a" opacity="0.75">
+      <polygon points="128,32 132,38 128,44 124,38"/>
+      <polygon points="128,212 132,218 128,224 124,218"/>
+      <polygon points="32,128 38,124 44,128 38,132"/>
+      <polygon points="212,128 218,124 224,128 218,132"/>
+    </g>
+
+    <!-- Full unbroken orbital ellipse -->
+    <g transform="rotate(-28 128 128)">
+      <ellipse cx="128" cy="128" rx="90" ry="30" fill="none" stroke="#e4c26f" stroke-width="4.5"/>
+    </g>
+
+    <!-- 8-point cartographer star -->
+    <g>
+      <polygon points="128,74 135,121 182,128 135,135 128,182 121,135 74,128 121,121" fill="#0b1a23"/>
+      <polygon points="128,128 99,99 122,118" fill="#c79b47"/>
+      <polygon points="128,128 99,99 118,122" fill="#9a722d"/>
+      <polygon points="128,128 157,99 138,122" fill="#c79b47"/>
+      <polygon points="128,128 157,99 134,118" fill="#9a722d"/>
+      <polygon points="128,128 157,157 134,138" fill="#9a722d"/>
+      <polygon points="128,128 157,157 138,134" fill="#c79b47"/>
+      <polygon points="128,128 99,157 118,134" fill="#9a722d"/>
+      <polygon points="128,128 99,157 122,138" fill="#c79b47"/>
+      <path d="M128,76 L137.1923,118.8077 L180,128 L137.1923,137.1923 L128,180 L118.8077,137.1923 L76,128 L118.8077,118.8077 Z" fill="none" stroke="#0b1a23" stroke-width="5.5" stroke-linejoin="round"/>
+      <polygon points="128,128 118.8077,118.8077 128,76" fill="#f5dd99"/>
+      <polygon points="128,128 128,76 137.1923,118.8077" fill="#c49338"/>
+      <polygon points="128,128 137.1923,118.8077 180,128" fill="#f5dd99"/>
+      <polygon points="128,128 180,128 137.1923,137.1923" fill="#c49338"/>
+      <polygon points="128,128 137.1923,137.1923 128,180" fill="#c49338"/>
+      <polygon points="128,128 128,180 118.8077,137.1923" fill="#f5dd99"/>
+      <polygon points="128,128 76,128 118.8077,118.8077" fill="#f5dd99"/>
+      <polygon points="128,128 118.8077,137.1923 76,128" fill="#c49338"/>
+      <circle cx="128" cy="128" r="5.2" fill="#0b1a23" stroke="#f5dd99" stroke-width="2"/>
+    </g>
+
+    <!-- Front crossing arc + planetary nodes -->
+    <g transform="rotate(-28 128 128)">
+      <path d="M 178.33 152.87 A 90 30 0 0 1 77.67 152.87" fill="none" stroke="#0b1a23" stroke-width="11.5" stroke-linecap="butt"/>
+      <path d="M 192.74 148.84 A 90 30 0 0 1 63.26 148.84" fill="none" stroke="#e4c26f" stroke-width="4.5" stroke-linecap="butt"/>
+      <circle cx="211.45" cy="139.24" r="12" fill="#0b1a23"/>
+      <circle cx="211.45" cy="139.24" r="7.5" fill="#6bd7ea"/>
+      <circle cx="211.45" cy="139.24" r="3.15" fill="#0b1a23"/>
+      <circle cx="44.55" cy="139.24" r="10.7" fill="#0b1a23"/>
+      <circle cx="44.55" cy="139.24" r="6.2" fill="#f2ca70"/>
+    </g>
+  </g>
+</svg>

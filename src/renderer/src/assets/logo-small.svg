@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Small-size variant of logo.svg (used for 16-32 px icons and the in-app mark):
+       no thin outer ring / pips, larger star and orbit, thicker strokes, brighter edge. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a3b4a"/>
+      <stop offset="1" stop-color="#0b1c25"/>
+    </linearGradient>
+    <clipPath id="clip"><rect width="256" height="256" rx="56"/></clipPath>
+  </defs>
+  <g clip-path="url(#clip)">
+    <rect width="256" height="256" fill="url(#bg)"/>
+    <rect x="5" y="5" width="246" height="246" rx="51" fill="none" stroke="#e4c26f" stroke-opacity="0.6" stroke-width="10"/>
+
+    <g transform="translate(128 128) scale(1.2) translate(-128 -128)">
+      <!-- orbit (back) -->
+      <g transform="rotate(-28 128 128)">
+        <ellipse cx="128" cy="128" rx="90" ry="30" fill="none" stroke="#e4c26f" stroke-width="8"/>
+      </g>
+
+      <!-- 8-point star -->
+      <polygon points="128,128 99,99 122,118" fill="#c79b47"/>
+      <polygon points="128,128 99,99 118,122" fill="#9a722d"/>
+      <polygon points="128,128 157,99 138,122" fill="#c79b47"/>
+      <polygon points="128,128 157,99 134,118" fill="#9a722d"/>
+      <polygon points="128,128 157,157 134,138" fill="#9a722d"/>
+      <polygon points="128,128 157,157 138,134" fill="#c79b47"/>
+      <polygon points="128,128 99,157 118,134" fill="#9a722d"/>
+      <polygon points="128,128 99,157 122,138" fill="#c79b47"/>
+      <path d="M128,72 L138,118 L184,128 L138,138 L128,184 L118,138 L72,128 L118,118 Z" fill="none" stroke="#0b1a23" stroke-width="7" stroke-linejoin="round"/>
+      <polygon points="128,128 118,118 128,72" fill="#f5dd99"/>
+      <polygon points="128,128 128,72 138,118" fill="#c49338"/>
+      <polygon points="128,128 138,118 184,128" fill="#f5dd99"/>
+      <polygon points="128,128 184,128 138,138" fill="#c49338"/>
+      <polygon points="128,128 138,138 128,184" fill="#c49338"/>
+      <polygon points="128,128 128,184 118,138" fill="#f5dd99"/>
+      <polygon points="128,128 72,128 118,118" fill="#f5dd99"/>
+      <polygon points="128,128 118,138 72,128" fill="#c49338"/>
+
+      <!-- orbit (front) + planets -->
+      <g transform="rotate(-28 128 128)">
+        <path d="M 178.33 152.87 A 90 30 0 0 1 77.67 152.87" fill="none" stroke="#0b1a23" stroke-width="15"/>
+        <path d="M 192.74 148.84 A 90 30 0 0 1 63.26 148.84" fill="none" stroke="#e4c26f" stroke-width="8"/>
+        <circle cx="211.45" cy="139.24" r="15" fill="#0b1a23"/>
+        <circle cx="211.45" cy="139.24" r="10.5" fill="#6bd7ea"/>
+        <circle cx="44.55" cy="139.24" r="13.5" fill="#0b1a23"/>
+        <circle cx="44.55" cy="139.24" r="9" fill="#f2ca70"/>
+      </g>
+    </g>
+  </g>
+</svg>

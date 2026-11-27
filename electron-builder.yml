@@ -1,0 +1,28 @@
+appId: com.stellaris-mod-manager
+productName: Stellaris Mod Manager
+directories:
+  output: release/${version}
+  buildResources: build
+files:
+  - out/**
+  - package.json
+# Only ship the Chromium UI languages the app supports (saves ~40 MB unpacked).
+electronLanguages:
+  - en-US
+  - zh-CN
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  perMachine: false
+  createDesktopShortcut: true
+  shortcutName: Stellaris Mod Manager
+  artifactName: ${productName}-${version}-setup.${ext}
+portable:
+  artifactName: ${productName}-${version}-portable.exe
