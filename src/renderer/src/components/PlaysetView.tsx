@@ -205,9 +205,20 @@ export function PlaysetView() {
   }
 
   keyHandlerRef.current = (e) => {
-    if (!shortcuts.enabled) return
+    if (!shortcuts.enabled || e.defaultPrevented) return
     if (s().dialog || ctx || openIssue || document.querySelector('[role="menu"], [role="dialog"], .issue-popover')) return
     if (isTextInput(e.target)) return
+    if (
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey &&
+      !e.shiftKey &&
+      (e.key === ' ' || e.key === 'Enter') &&
+      e.target instanceof Element &&
+      e.target.closest('button, input, a[href], summary, [role="button"], [role="tab"], [role="checkbox"], [role="switch"], [role="radio"]')
+    ) {
+      return
+    }
     const b = shortcuts.bindings
     if (matchesShortcut(e, b.save)) {
       e.preventDefault()

@@ -210,6 +210,7 @@ const zh: Strings = {
   err_launcherDbMissing: '没有找到 launcher-v2.sqlite。',
   err_launcherDbUnknownSchema: '启动器数据库格式无法识别。',
   err_userDirMissing: '没有设置用户数据目录。',
+  err_playsetNotFound: '没有找到指定的合集。',
   err_exeNotFound: '没有找到 stellaris.exe。请在设置中检查游戏目录。',
   err_modAlreadyExists: '已存在同名文件夹的 mod。',
   err_invalidPlaysetFile: '这不是有效的合集文件。',

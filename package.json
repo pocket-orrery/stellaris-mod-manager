@@ -1,7 +1,7 @@
 {
   "name": "stellaris-mod-manager",
   "productName": "Stellaris Mod Manager",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "A better mod manager for Stellaris (Windows)",
   "author": "",
   "main": "./out/main/index.js",

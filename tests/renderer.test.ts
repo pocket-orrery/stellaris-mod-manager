@@ -399,6 +399,60 @@ describe('renderer store', () => {
     expect(isDlcDirty(useApp.getState().app)).toBe(false)
   })
 
+  it('leaves DLC edits made during a save pending until the next save', async () => {
+    let finishApply!: () => void
+    const applying = new Promise<void>((resolve) => { finishApply = resolve })
+    const originalApply = backend.api.applyPlayset
+    const apply = vi.spyOn(backend.api, 'applyPlayset').mockImplementationOnce(async (id, disabledDlcs) => {
+      await applying
+      return originalApply(id, disabledDlcs)
+    })
+    const { isDlcDirty, useApp } = await import('../src/renderer/src/store')
+    useApp.setState({ app: defaultState() })
+    useApp.getState().toggleDlc('dlc/first.dlc')
+
+    const firstSave = useApp.getState().saveActive({ quiet: true })
+    await vi.waitFor(() => expect(apply).toHaveBeenCalledWith(null, ['dlc/first.dlc']))
+    useApp.getState().toggleDlc('dlc/second.dlc')
+    expect(await useApp.getState().saveActive({ quiet: true })).toBe(false)
+    finishApply()
+
+    expect(await firstSave).toBe(true)
+    expect(backend.savedStates.at(-1)?.savedDisabledDlcs).toEqual(['dlc/first.dlc'])
+    expect(isDlcDirty(useApp.getState().app)).toBe(true)
+
+    expect(await useApp.getState().saveActive({ quiet: true })).toBe(true)
+    expect(apply).toHaveBeenLastCalledWith(null, ['dlc/first.dlc', 'dlc/second.dlc'])
+    expect(backend.savedStates.at(-1)?.savedDisabledDlcs).toEqual(['dlc/first.dlc', 'dlc/second.dlc'])
+    expect(isDlcDirty(useApp.getState().app)).toBe(false)
+  })
+
+  it('switches saved playsets using the saved DLC settings and keeps DLC edits pending', async () => {
+    const apply = vi.spyOn(backend.api, 'applyPlayset')
+    const { isDlcDirty, useApp } = await import('../src/renderer/src/store')
+    const savedDlc = 'dlc/saved.dlc'
+    const draftDlc = 'dlc/draft.dlc'
+    const playsets = ['p1', 'p2'].map((id) => ({
+      id, name: id, mods: [], savedMods: [], savedName: id, createdAt: 1, updatedAt: 1
+    }))
+    useApp.setState({
+      app: { ...defaultState(), playsets, activePlaysetId: 'p1', disabledDlcs: [savedDlc], savedDisabledDlcs: [savedDlc] }
+    })
+    useApp.getState().toggleDlc(savedDlc)
+    useApp.getState().toggleDlc(draftDlc)
+
+    expect(await useApp.getState().switchPlayset('p2')).toBe(true)
+    expect(apply).toHaveBeenCalledExactlyOnceWith('p2', [savedDlc])
+    expect(useApp.getState().app.activePlaysetId).toBe('p2')
+    expect(useApp.getState().app.disabledDlcs).toEqual([draftDlc])
+    expect(isDlcDirty(useApp.getState().app)).toBe(true)
+
+    await useApp.getState().discardDlcChanges()
+    expect(useApp.getState().app.disabledDlcs).toEqual([savedDlc])
+    expect(isDlcDirty(useApp.getState().app)).toBe(false)
+    expect(apply).toHaveBeenCalledTimes(1)
+  })
+
   it('updates shortcut settings, persists toggle state, and restores default bindings', async () => {
     const { useApp } = await import('../src/renderer/src/store')
     await useApp.getState().init()

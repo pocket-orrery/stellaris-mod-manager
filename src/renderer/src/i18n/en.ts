@@ -224,6 +224,7 @@ const en = {
   err_launcherDbMissing: 'launcher-v2.sqlite not found.',
   err_launcherDbUnknownSchema: 'The launcher database has an unexpected format.',
   err_userDirMissing: 'The user data folder is not set.',
+  err_playsetNotFound: 'The selected playset was not found.',
   err_exeNotFound: 'stellaris.exe was not found. Check the game folder in Settings.',
   err_modAlreadyExists: 'A mod with this folder name already exists.',
   err_invalidPlaysetFile: 'This is not a valid playset file.',

@@ -188,6 +188,8 @@ let workshopGen = 0
 const inFlightWorkshop = new Map<string, Promise<void>>()
 
 export const useApp = create<AppStore>((set, get) => {
+  let savingActive = false
+
   /** Updates the persisted app state and schedules a save of data.json. */
   const setApp = (fn: (s: AppState) => AppState) => {
     set((st) => ({ app: fn(st.app) }))
@@ -393,7 +395,7 @@ export const useApp = create<AppStore>((set, get) => {
       const target = get().app.playsets.find((p) => p.id === id)
       if (target && !isDirty(target)) {
         await flushState()
-        const r = await api.applyPlayset(id)
+        const r = await api.applyPlayset(id, get().app.savedDisabledDlcs ?? [])
         if (!r.ok) get().fail(new Error(r.error))
       }
       return true
@@ -418,7 +420,10 @@ export const useApp = create<AppStore>((set, get) => {
           { value: 'save', label: t(reason === 'close' ? 'saveAndQuit' : 'saveAndContinue'), variant: 'primary' }
         ]
       })
-      if (choice === 'save') return get().saveActive()
+      if (choice === 'save') {
+        if (!(await get().saveActive())) return false
+        return reason === 'close' ? !hasUnsavedChanges(get().app) : !isDirty(active())
+      }
       if (choice === 'discard') {
         if (dirtyPlayset) await get().discardChanges()
         if (dirtyDlc) await get().discardDlcChanges()
@@ -428,14 +433,17 @@ export const useApp = create<AppStore>((set, get) => {
     },
 
     async saveActive(opts = {}) {
+      if (savingActive) return false
       const p = active()
-      const dlcDirty = isDlcDirty(get().app)
-      if (!p && !dlcDirty) return true
+      const app = get().app
+      if (!p && !isDlcDirty(app)) return true
+      const disabledDlcs = [...app.disabledDlcs]
       const t = get().t
+      savingActive = true
       set({ busy: 'save' })
       try {
         await flushState()
-        const r = await call(api.applyPlayset(p?.id ?? null))
+        const r = await call(api.applyPlayset(p?.id ?? null, disabledDlcs))
         if (p && launcherEnabled()) {
           try {
             const ex = await call(api.exportToLauncher(p.id, true))
@@ -448,7 +456,7 @@ export const useApp = create<AppStore>((set, get) => {
           }
         }
         if (p) patchPlayset(p.id, (x) => ({ ...x, savedMods: p.mods, savedName: p.name }))
-        setApp((s) => ({ ...s, savedDisabledDlcs: [...s.disabledDlcs] }))
+        setApp((s) => ({ ...s, savedDisabledDlcs: disabledDlcs }))
         await flushState()
         if (!opts.quiet) get().toast('success', p ? t('saved', { name: p.name, n: r.enabledCount }) : t('savedDlc'))
         if (r.generatedDescriptors) get().toast('info', t('generatedDescriptors', { n: r.generatedDescriptors }))
@@ -457,7 +465,8 @@ export const useApp = create<AppStore>((set, get) => {
         get().fail(e)
         return false
       } finally {
-        set({ busy: null })
+        savingActive = false
+        if (get().busy === 'save') set({ busy: null })
       }
     },
 
@@ -684,7 +693,9 @@ export const useApp = create<AppStore>((set, get) => {
     resetShortcuts: () => setApp((s) => ({ ...s, settings: { ...s.settings, shortcuts: { ...s.settings.shortcuts, bindings: { ...DEFAULT_SHORTCUTS } } } })),
 
     async launch(continueLastSave) {
-      if (hasUnsavedChanges(get().app) && !(await get().saveActive({ quiet: true }))) return
+      if (hasUnsavedChanges(get().app)) {
+        if (!(await get().saveActive({ quiet: true })) || hasUnsavedChanges(get().app)) return
+      }
       set({ busy: 'launch' })
       try {
         await flushState()

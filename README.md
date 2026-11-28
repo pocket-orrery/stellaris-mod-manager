@@ -10,7 +10,7 @@ A fast, portable, practical mod manager for **Stellaris** on Windows.<br/>
 <sub>Free, open-source third-party mod manager built with multiple LLMs — not affiliated with Paradox Interactive.<br/>
 本项目为免费开源的第三方 Mod 管理器，由多个大模型进行构建，与 Paradox Interactive 无关。</sub>
 
-![Version](https://img.shields.io/badge/version-0.4.2-5b8cff?style=flat-square)
+![Version](https://img.shields.io/badge/version-0.4.3-5b8cff?style=flat-square)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078d4?style=flat-square)
 ![Stack](https://img.shields.io/badge/Electron%2038-React%2019%20%7C%20TypeScript-47848f?style=flat-square)
 ![Languages](https://img.shields.io/badge/UI-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87%20%7C%20English-2fa58c?style=flat-square)
@@ -321,8 +321,22 @@ All UI strings live in `src/renderer/src/i18n/en.ts`; `zh-CN.ts` must implement 
 
 - **Claude Opus 5.5** 核心架构、界面设计与主要功能实现 / Core architecture, UI design, and main features
 - **Gemini 4 Neon / Hydrogen** 代码审查、测试验证、问题修复、图标与文档 / Code review, testing, bug fixes, icon, and documentation
+- **GPT-6.2 Sol** 代码审查与 Bug 修复 / Code review and bug fixes
 
 ## 变更记录 / Changelog
+
+### v0.4.3
+**EN**
+- Saving DLC settings without an active playset preserves the game's enabled mods and load order.
+- DLC edits made during a save remain pending, and switching playsets applies only saved DLC settings so discarding pending edits keeps the app and game in sync.
+- In Load Order, `Space` / `Enter` now activate the focused button or checkbox natively, while `Space` on the list still toggles the selected mods.
+- Added a missing-playset guard when applying playsets along with localized error messages.
+
+**中文**
+- 没有活动合集时，单独保存 DLC 设置会保留游戏中已启用的 Mod 和加载顺序。
+- 保存期间新增的 DLC 改动会继续显示为未保存；切换合集时只应用已保存的 DLC 设置，放弃改动后界面与游戏配置保持一致。
+- 加载顺序页中，焦点位于按钮或复选框时按 `Space` / `Enter` 会正常操作该控件，焦点在列表时按 `Space` 仍可批量切换所选 Mod 的启用状态。
+- 补充了应用合集时目标合集不存在的校验及对应中英文错误提示。
 
 ### v0.4.2
 **EN**

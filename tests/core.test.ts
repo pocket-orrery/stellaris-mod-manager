@@ -164,6 +164,21 @@ describe('with fixture', () => {
     expect(j).toEqual({ enabled_mods: ['mod/my_local.mod', 'mod/ugc_111.mod'], disabled_dlcs: ['dlc/dlc004_leviathans/dlc004.dlc'], extra: 1 })
   })
 
+  it('preserves the existing mod order for a DLC-only save and supports explicitly clearing it', async () => {
+    const enabledMods = ['mod/ugc_111.mod', 'mod/my_local.mod']
+    await writeDlcLoad(fx.userDir, enabledMods, [])
+
+    await writeDlcLoad(fx.userDir, null, ['dlc/test.dlc'])
+    expect(await readDlcLoad(fx.userDir)).toEqual({
+      enabled_mods: enabledMods,
+      disabled_dlcs: ['dlc/test.dlc'],
+      extra: 1
+    })
+
+    await writeDlcLoad(fx.userDir, [], ['dlc/test.dlc'])
+    expect((await readDlcLoad(fx.userDir)).enabled_mods).toEqual([])
+  })
+
   it('reads game info and DLC', async () => {
     const info = await readGameInfo(fx.gameDir, fx.userDir)
     expect(info.version).toBe('Andromeda v3.12.4')

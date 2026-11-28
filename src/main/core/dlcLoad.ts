@@ -21,9 +21,10 @@ export async function readDlcLoad(userDir: string): Promise<DlcLoadFile> {
   }
 }
 
-/** Writes the enabled mods (in load order) and disabled DLC, preserving any other keys. */
-export async function writeDlcLoad(userDir: string, enabledMods: string[], disabledDlcs: string[]): Promise<void> {
+/** A null mod list keeps the game's current load order. An empty list clears it. */
+export async function writeDlcLoad(userDir: string, enabledMods: string[] | null, disabledDlcs: string[]): Promise<DlcLoadFile> {
   const current = await readDlcLoad(userDir)
-  const next: DlcLoadFile = { ...current, enabled_mods: enabledMods, disabled_dlcs: disabledDlcs }
+  const next: DlcLoadFile = { ...current, enabled_mods: enabledMods ?? current.enabled_mods, disabled_dlcs: disabledDlcs }
   await writeFileAtomic(dlcLoadPath(userDir), JSON.stringify(next))
+  return next
 }

@@ -28,8 +28,8 @@ export interface SmmApi {
   saveState(state: AppState): Promise<Result<void>>
   scanMods(): Promise<Result<ScanResult>>
 
-  /** Writes dlc_load.json for the given playset without launching the game. */
-  applyPlayset(playsetId: string | null): Promise<Result<ApplyResult>>
+  /** Applies a playset and DLC settings. A null playset ID applies only the DLC settings. */
+  applyPlayset(playsetId: string | null, disabledDlcs?: string[]): Promise<Result<ApplyResult>>
   launchGame(options: LaunchOptions): Promise<Result<ApplyResult>>
   /** Reads the mods currently enabled in dlc_load.json. */
   readCurrentGameMods(): Promise<Result<string[]>>

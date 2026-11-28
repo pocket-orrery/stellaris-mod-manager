@@ -111,22 +111,23 @@ function handle<A extends unknown[], T>(channel: string, fn: (...args: A) => Pro
   })
 }
 
-async function applyPlayset(playsetId: string | null): Promise<ApplyResult> {
+async function applyPlayset(
+  playsetId: string | null,
+  { disabledDlcs, clearMods = false }: { disabledDlcs?: string[]; clearMods?: boolean } = {}
+): Promise<ApplyResult> {
   const s = await getState()
   const paths = await getPaths()
   if (!paths.userDir) throw new Error('userDirMissing')
-  const mods = await getMods()
+  const playset = s.playsets.find((p) => p.id === playsetId)
+  if (playsetId !== null && !playset) throw new Error('playsetNotFound')
+  const mods = playset ? await getMods() : []
   const byId = new Map(mods.map((m) => [m.id, m]))
-  const playset = playsetId ? s.playsets.find((p) => p.id === playsetId) : undefined
   const enabled = (playset?.mods ?? []).filter((e) => e.enabled && byId.has(e.modId)).map((e) => byId.get(e.modId)!)
   const generatedDescriptors = await ensureDescriptors(enabled, paths.userDir)
   const backupPath = await backupFile(dlcLoadPath(paths.userDir), store.backupDir)
-  await writeDlcLoad(
-    paths.userDir,
-    enabled.map((m) => m.id),
-    s.disabledDlcs
-  )
-  return { enabledCount: enabled.length, generatedDescriptors, backupPath }
+  const enabledMods = playset || clearMods ? enabled.map((m) => m.id) : null
+  const applied = await writeDlcLoad(paths.userDir, enabledMods, disabledDlcs ?? s.disabledDlcs)
+  return { enabledCount: applied.enabled_mods.length, generatedDescriptors, backupPath }
 }
 
 async function exportToLauncher(playsetId: string, setActive: boolean) {
@@ -200,12 +201,12 @@ function registerIpc(): void {
     return result
   })
 
-  handle(IPC.applyPlayset, (id: string | null) => applyPlayset(id))
+  handle(IPC.applyPlayset, (id: string | null, disabledDlcs?: string[]) => applyPlayset(id, { disabledDlcs }))
 
   handle(IPC.launchGame, async (opts: { playsetId: string | null; continueLastSave: boolean }) => {
     const s = await getState()
     const paths = await getPaths()
-    const result = await applyPlayset(opts.playsetId)
+    const result = await applyPlayset(opts.playsetId, { clearMods: opts.playsetId === null })
     await launch(paths.gameDir, s.settings.launchArgs, opts.continueLastSave)
     if (s.settings.closeOnLaunch) setTimeout(() => app.quit(), 1500)
     return result
