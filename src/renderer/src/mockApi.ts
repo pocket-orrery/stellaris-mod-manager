@@ -120,7 +120,7 @@ export function createMockApi(): SmmApi {
     getEnvironment: () =>
       ok({
         platform: 'win32',
-        appVersion: '0.1.0-preview',
+        appVersion: '0.4.2',
         dataDir: 'D:/Apps/Stellaris Mod Manager/data',
         launcherDbExists: true,
         paths: {

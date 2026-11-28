@@ -1,5 +1,6 @@
 // Default app state and normalization, shared by the main process and the renderer.
-import { DEFAULT_LAYOUT, type AppState, type Density, type PlaysetEntry, type Settings } from './types'
+import { DEFAULT_SHORTCUTS, SHORTCUT_ACTIONS, defaultShortcutSettings, normalizeShortcut } from './shortcuts'
+import { DEFAULT_LAYOUT, type AppState, type Density, type PlaysetEntry, type Settings, type ShortcutMap } from './types'
 
 export const DEFAULT_SETTINGS: Settings = {
   language: 'auto',
@@ -11,13 +12,14 @@ export const DEFAULT_SETTINGS: Settings = {
   closeOnLaunch: false,
   workshopInfo: true,
   density: 'medium',
-  layout: { ...DEFAULT_LAYOUT }
+  layout: { ...DEFAULT_LAYOUT },
+  shortcuts: defaultShortcutSettings()
 }
 
 export function defaultState(): AppState {
   return {
     version: 1,
-    settings: { ...DEFAULT_SETTINGS, layout: { ...DEFAULT_LAYOUT } },
+    settings: { ...DEFAULT_SETTINGS, layout: { ...DEFAULT_LAYOUT }, shortcuts: defaultShortcutSettings() },
     playsets: [],
     activePlaysetId: null,
     disabledDlcs: [],
@@ -71,6 +73,13 @@ export function normalizeState(raw: Partial<AppState> | null): AppState {
   const savedDisabledDlcs = Array.isArray(raw.savedDisabledDlcs)
     ? raw.savedDisabledDlcs.filter((d) => typeof d === 'string')
     : [...disabledDlcs]
+  const rawBindings = (s.shortcuts?.bindings ?? {}) as Partial<Record<string, unknown>>
+  const bindings = {} as ShortcutMap
+  for (const action of SHORTCUT_ACTIONS) {
+    const val = rawBindings[action]
+    const norm = typeof val === 'string' ? normalizeShortcut(val) : null
+    bindings[action] = norm !== null ? norm : DEFAULT_SHORTCUTS[action]
+  }
   return {
     version: 1,
     settings: {
@@ -80,6 +89,10 @@ export function normalizeState(raw: Partial<AppState> | null): AppState {
       layout: {
         sidebarWidth: clamp(s.layout?.sidebarWidth, 140, 360, base.settings.layout.sidebarWidth),
         sidePanelWidth: clamp(s.layout?.sidePanelWidth, 260, 720, base.settings.layout.sidePanelWidth)
+      },
+      shortcuts: {
+        enabled: s.shortcuts?.enabled !== false,
+        bindings
       }
     },
     playsets,

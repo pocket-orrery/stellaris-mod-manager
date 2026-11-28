@@ -19,6 +19,7 @@ import { ensureDescriptors, scanMods } from '../src/main/core/scanner'
 import { isInstallerBuild, migrateLegacyInstallData, normalizeState, resolveAppDataDir, Store } from '../src/main/core/store'
 import { findDependencyIssues, moveIds, sortByDependencies } from '../src/shared/sorting'
 import { summarizeConflicts } from '../src/shared/conflicts'
+import { DEFAULT_SHORTCUTS, formatShortcut, matchesShortcut, normalizeShortcut, shortcutFromEvent } from '../src/shared/shortcuts'
 import { playsetHash, sameEntries, sameStringSet } from '../src/shared/state'
 import { extractWorkshopPage, parseJsonResponse, WorkshopCache } from '../src/main/core/workshop'
 import { DlcStoreCache, matchDlc, normalizeDlcName } from '../src/main/core/steamStore'
@@ -648,5 +649,66 @@ describe('installer data location', () => {
     } finally {
       await fs.rm(root, { recursive: true, force: true })
     }
+  })
+})
+
+describe('keyboard shortcuts', () => {
+  it('normalizes shortcut strings and formats display labels', () => {
+    expect(normalizeShortcut('ctrl + shift + z')).toBe('Ctrl+Shift+Z')
+    expect(normalizeShortcut('option + up')).toBe('Alt+ArrowUp')
+    expect(normalizeShortcut('del')).toBe('Delete')
+    expect(normalizeShortcut('  ')).toBe('')
+    expect(normalizeShortcut('ctrl')).toBeNull()
+    expect(normalizeShortcut('ctrl+a+b')).toBeNull()
+
+    expect(formatShortcut('Alt+ArrowUp')).toBe('Alt + ↑')
+    expect(formatShortcut('Escape')).toBe('Esc')
+    expect(formatShortcut('')).toBe('')
+  })
+
+  it('captures events and matches against configured bindings', () => {
+    expect(shortcutFromEvent({ key: 'Control', ctrlKey: true })).toBeNull()
+    expect(shortcutFromEvent({ key: 's', code: 'KeyS', ctrlKey: true })).toBe('Ctrl+S')
+    expect(shortcutFromEvent({ key: 'Z', code: 'KeyZ', ctrlKey: true, shiftKey: true })).toBe('Ctrl+Shift+Z')
+    expect(shortcutFromEvent({ key: ' ', code: 'Space' })).toBe('Space')
+
+    expect(matchesShortcut({ key: 's', code: 'KeyS', ctrlKey: true }, 'Ctrl+S')).toBe(true)
+    expect(matchesShortcut({ key: 's', code: 'KeyS', ctrlKey: true, shiftKey: true }, 'Ctrl+S')).toBe(false)
+    expect(matchesShortcut({ key: 'Delete' }, '')).toBe(false)
+  })
+
+  it('fills defaults and preserves valid custom or unbound shortcuts in normalizeState', () => {
+    const legacy = normalizeState({ version: 1, playsets: [] })
+    expect(legacy.settings.shortcuts).toEqual({ enabled: true, bindings: DEFAULT_SHORTCUTS })
+
+    const custom = normalizeState({
+      version: 1,
+      playsets: [],
+      settings: {
+        language: 'auto',
+        gameDir: '',
+        userDir: '',
+        workshopDir: '',
+        launchArgs: '',
+        launcherSync: true,
+        closeOnLaunch: false,
+        workshopInfo: true,
+        density: 'medium',
+        layout: { sidebarWidth: 184, sidePanelWidth: 360 },
+        shortcuts: {
+          enabled: false,
+          bindings: {
+            ...DEFAULT_SHORTCUTS,
+            save: 'ctrl + shift + s',
+            remove: '',
+            undo: 'invalid-garbage'
+          }
+        }
+      }
+    })
+    expect(custom.settings.shortcuts.enabled).toBe(false)
+    expect(custom.settings.shortcuts.bindings.save).toBe('Ctrl+Shift+S')
+    expect(custom.settings.shortcuts.bindings.remove).toBe('')
+    expect(custom.settings.shortcuts.bindings.undo).toBe(DEFAULT_SHORTCUTS.undo)
   })
 })

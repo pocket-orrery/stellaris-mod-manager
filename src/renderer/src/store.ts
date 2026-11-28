@@ -4,6 +4,7 @@ import { moveIds, sortByDependencies } from '../../shared/sorting'
 import { defaultState, playsetHash, sameEntries, sameStringSet, WORKSHOP_TTL } from '../../shared/state'
 import {
   DEFAULT_LAYOUT,
+  DEFAULT_SHORTCUTS,
   type AppState,
   type DlcStoreInfo,
   type ConflictReport,
@@ -158,6 +159,7 @@ export interface AppStore {
   setDensity(d: Density): void
   setLayout(patch: Partial<LayoutSettings>): void
   resetLayout(): void
+  resetShortcuts(): void
   launch(continueLastSave: boolean): Promise<void>
   analyzeConflicts(): Promise<void>
 
@@ -580,6 +582,7 @@ export const useApp = create<AppStore>((set, get) => {
       const order = p.mods.map((m) => m.modId)
       const ids = new Set(modIds)
       const indices = order.map((id, i) => (ids.has(id) ? i : -1)).filter((i) => i >= 0)
+      if (!indices.length) return
       const rest = order.filter((id) => !ids.has(id))
       const firstRestIndex = indices[0] - order.slice(0, indices[0]).filter((id) => ids.has(id)).length
       get().moveTo(modIds, Math.max(0, Math.min(rest.length, firstRestIndex + delta)))
@@ -642,7 +645,7 @@ export const useApp = create<AppStore>((set, get) => {
         set({ selection: visible.slice(lo, hi + 1), focused: id })
       }
     },
-    setSelection: (ids) => set({ selection: ids }),
+    setSelection: (ids) => set(ids.length ? { selection: ids } : { selection: [], focused: null, anchor: null }),
     focus: (id) => set({ focused: id }),
 
     toggleDlc(id) {
@@ -678,6 +681,7 @@ export const useApp = create<AppStore>((set, get) => {
     setDensity: (density) => setApp((s) => ({ ...s, settings: { ...s.settings, density } })),
     setLayout: (patch) => setApp((s) => ({ ...s, settings: { ...s.settings, layout: { ...s.settings.layout, ...patch } } })),
     resetLayout: () => setApp((s) => ({ ...s, settings: { ...s.settings, density: 'medium', layout: { ...DEFAULT_LAYOUT } } })),
+    resetShortcuts: () => setApp((s) => ({ ...s, settings: { ...s.settings, shortcuts: { ...s.settings.shortcuts, bindings: { ...DEFAULT_SHORTCUTS } } } })),
 
     async launch(continueLastSave) {
       if (hasUnsavedChanges(get().app) && !(await get().saveActive({ quiet: true }))) return

@@ -1,4 +1,7 @@
 // Types shared by the main process, preload script and renderer.
+import type { ShortcutSettings } from './shortcuts'
+
+export * from './shortcuts'
 
 export type ModSource = 'local' | 'steam' | 'pdx'
 
@@ -76,6 +79,7 @@ export interface Settings {
   workshopInfo: boolean
   density: Density
   layout: LayoutSettings
+  shortcuts: ShortcutSettings
 }
 
 export interface AppState {

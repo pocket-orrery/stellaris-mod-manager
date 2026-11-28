@@ -1,10 +1,141 @@
-import { useEffect, useState } from 'react'
-import type { Language, Settings } from '../../../shared/types'
+import { useEffect, useRef, useState } from 'react'
+import {
+  DEFAULT_SHORTCUTS,
+  SHORTCUT_ACTIONS,
+  formatShortcut,
+  shortcutFromEvent,
+  type Language,
+  type Settings,
+  type ShortcutAction
+} from '../../../shared/types'
 import { api, call } from '../api'
 import { useT, type StringKey } from '../i18n'
 import { useApp } from '../store'
 import { Icon } from './Icon'
 import { Button, DensityToggle, Segmented } from './ui'
+
+function ShortcutsCard() {
+  const t = useT()
+  const shortcuts = useApp((s) => s.app.settings.shortcuts)
+  const update = useApp((s) => s.updateSettings)
+  const [recording, setRecording] = useState<ShortcutAction | null>(null)
+  const keyRefs = useRef<Partial<Record<ShortcutAction, HTMLButtonElement | null>>>({})
+
+  const applyBinding = (action: ShortcutAction, combo: string) => {
+    const next = { ...shortcuts.bindings, [action]: combo }
+    if (combo) {
+      for (const other of SHORTCUT_ACTIONS) {
+        if (other !== action && next[other] === combo) {
+          next[other] = ''
+          useApp.getState().toast('info', t('shortcutReassigned', { key: formatShortcut(combo), other: t(`shortcut_${other}`) }))
+        }
+      }
+    }
+    void update({ shortcuts: { ...shortcuts, bindings: next } })
+  }
+
+  useEffect(() => {
+    if (!recording || !shortcuts.enabled) return
+    const onKey = (e: KeyboardEvent) => {
+      e.preventDefault()
+      e.stopPropagation()
+      if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+        setRecording(null)
+        return
+      }
+      const combo = shortcutFromEvent(e)
+      if (!combo) return
+      applyBinding(recording, combo)
+      setRecording(null)
+    }
+    const onMouseDown = (e: MouseEvent) => {
+      if (keyRefs.current[recording]?.contains(e.target as Node)) return
+      setRecording(null)
+    }
+    const onBlur = () => setRecording(null)
+    window.addEventListener('keydown', onKey, true)
+    document.addEventListener('mousedown', onMouseDown)
+    window.addEventListener('blur', onBlur)
+    return () => {
+      window.removeEventListener('keydown', onKey, true)
+      document.removeEventListener('mousedown', onMouseDown)
+      window.removeEventListener('blur', onBlur)
+    }
+  }, [recording, shortcuts, update, t])
+
+  return (
+    <section className="card" id="settings-shortcuts">
+      <h3>
+        <Icon name="keyboard" size={16} /> {t('shortcutsSection')}
+      </h3>
+      <label className="check-row">
+        <input
+          type="checkbox"
+          checked={shortcuts.enabled}
+          onChange={(e) => {
+            if (!e.target.checked) setRecording(null)
+            void update({ shortcuts: { ...shortcuts, enabled: e.target.checked } })
+          }}
+        />
+        <span>{t('shortcutsEnable')}</span>
+      </label>
+      <p className="muted small">{t('shortcutsHint')}</p>
+      <div className={`shortcut-list ${shortcuts.enabled ? '' : 'off'}`}>
+        {SHORTCUT_ACTIONS.map((action) => {
+          const binding = shortcuts.bindings[action]
+          const isRec = recording === action && shortcuts.enabled
+          const isDefault = binding === DEFAULT_SHORTCUTS[action]
+          return (
+            <div key={action} className="shortcut-row">
+              <span className="shortcut-label">{t(`shortcut_${action}`)}</span>
+              <div className="shortcut-controls">
+                <button
+                  ref={(el) => {
+                    keyRefs.current[action] = el
+                  }}
+                  type="button"
+                  disabled={!shortcuts.enabled}
+                  className={`kbd-btn ${isRec ? 'recording' : !binding ? 'unbound' : ''}`}
+                  onClick={() => setRecording((cur) => (cur === action ? null : action))}
+                >
+                  {isRec ? t('shortcutRecording') : binding ? formatShortcut(binding) : t('shortcutUnbound')}
+                </button>
+                <Button
+                  icon="x"
+                  size="sm"
+                  variant="ghost"
+                  title={t('shortcutClear')}
+                  disabled={!shortcuts.enabled || !binding}
+                  onClick={() => applyBinding(action, '')}
+                />
+                <Button
+                  icon="undo"
+                  size="sm"
+                  variant="ghost"
+                  title={t('shortcutResetOne')}
+                  disabled={!shortcuts.enabled || isDefault}
+                  onClick={() => applyBinding(action, DEFAULT_SHORTCUTS[action])}
+                />
+              </div>
+            </div>
+          )
+        })}
+      </div>
+      <div className="card-actions">
+        <Button
+          icon="undo"
+          onClick={() => {
+            setRecording(null)
+            useApp.getState().resetShortcuts()
+            useApp.getState().toast('success', t('shortcutsReset'))
+          }}
+        >
+          {t('resetShortcuts')}
+        </Button>
+      </div>
+    </section>
+  )
+}
 
 type PathKey = 'gameDir' | 'userDir' | 'workshopDir'
 
@@ -109,6 +240,8 @@ export function SettingsView() {
             </Button>
           </div>
         </section>
+
+        <ShortcutsCard />
 
         <section className="card">
           <h3>

@@ -359,6 +359,27 @@ const en = {
   depWorkshopTag: 'Workshop',
   depDisclaimer: 'Note: Dependencies and required items are written by mod authors for reference only — they are not always strictly required (some are optional patches or already integrated). Check the mod description.',
   conflictDisclaimer: 'Note: File overrides are not always harmful — compatibility patches and translations work by intentionally overriding target files; what matters is placing the patch lower in the load order.',
+
+  // Shortcuts
+  shortcutsSection: 'Keyboard shortcuts',
+  shortcutsEnable: 'Enable keyboard shortcuts on the Load order page',
+  shortcutsHint: 'Click a shortcut to rebind it, press Esc to cancel, or clear a key to leave that action unbound.',
+  shortcutRecording: 'Press keys…',
+  shortcutUnbound: 'Unbound',
+  shortcutClear: 'Clear shortcut',
+  shortcutResetOne: 'Reset to default',
+  resetShortcuts: 'Restore default shortcuts',
+  shortcutsReset: 'Default shortcuts restored',
+  shortcutReassigned: '"{key}" was reassigned from "{other}"',
+  shortcut_save: 'Save playset & DLC',
+  shortcut_undo: 'Undo',
+  shortcut_redo: 'Redo',
+  shortcut_moveUp: 'Move selected mods up',
+  shortcut_moveDown: 'Move selected mods down',
+  shortcut_toggleEnabled: 'Enable / disable selected mods',
+  shortcut_remove: 'Remove selected mods',
+  shortcut_selectAll: 'Select all visible',
+  shortcut_clearSelection: 'Clear selection',
 }
 
 export default en

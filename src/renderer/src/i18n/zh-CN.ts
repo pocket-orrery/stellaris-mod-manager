@@ -343,7 +343,27 @@ const zh: Strings = {
   unsavedCloseDlcMessage: 'DLC 启用/禁用设置尚未保存到游戏。退出前要保存吗？',
   depWorkshopTag: '创意工坊',
   depDisclaimer: '提示：依赖与必需物品由 mod 作者填写，仅供参考，并不代表一定强制需要（有时为可选联动、已整合或改名），请以模组简介为准。',
-  conflictDisclaimer: '提示：存在文件覆盖不一定是坏冲突——兼容补丁、汉化 mod 本身就是通过覆盖原模组文件生效的，只需确认补丁排在靠后的加载位置即可。'
+  conflictDisclaimer: '提示：存在文件覆盖不一定是坏冲突——兼容补丁、汉化 mod 本身就是通过覆盖原模组文件生效的，只需确认补丁排在靠后的加载位置即可。',
+
+  shortcutsSection: '快捷键',
+  shortcutsEnable: '在加载顺序页启用快捷键',
+  shortcutsHint: '点击右侧按键即可录制新快捷键（按 Esc 取消录制），也可单独清除或恢复默认。',
+  shortcutRecording: '请按下快捷键…',
+  shortcutUnbound: '未绑定',
+  shortcutClear: '清除快捷键',
+  shortcutResetOne: '恢复此项默认',
+  resetShortcuts: '恢复默认快捷键',
+  shortcutsReset: '已恢复默认快捷键',
+  shortcutReassigned: '快捷键「{key}」与「{other}」冲突，已自动解除原绑定',
+  shortcut_save: '保存合集与 DLC',
+  shortcut_undo: '撤销',
+  shortcut_redo: '重做',
+  shortcut_moveUp: '上移选中 Mod',
+  shortcut_moveDown: '下移选中 Mod',
+  shortcut_toggleEnabled: '启用 / 禁用选中 Mod',
+  shortcut_remove: '移除选中 Mod',
+  shortcut_selectAll: '全选可见项',
+  shortcut_clearSelection: '清空选择'
 }
 
 export default zh

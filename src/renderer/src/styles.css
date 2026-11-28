@@ -2242,3 +2242,70 @@ select {
   top: auto;
   z-index: 85;
 }
+
+/* ---------- shortcuts settings ---------- */
+.shortcut-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+  overflow: hidden;
+  transition: opacity 0.15s;
+}
+.shortcut-list.off {
+  opacity: 0.45;
+}
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 12px;
+}
+.shortcut-row + .shortcut-row {
+  border-top: 1px solid var(--line);
+}
+.shortcut-label {
+  font-size: 13px;
+}
+.shortcut-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.kbd-btn {
+  min-width: 140px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.12s,
+    background 0.12s,
+    color 0.12s;
+}
+.kbd-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--panel-2);
+}
+.kbd-btn:disabled {
+  cursor: default;
+}
+.kbd-btn.recording {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.kbd-btn.unbound {
+  color: var(--text-3);
+  font-family: inherit;
+  font-weight: 400;
+}

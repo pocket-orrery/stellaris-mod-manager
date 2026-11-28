@@ -398,6 +398,84 @@ describe('renderer store', () => {
     expect(backend.appliedIds).toContain(null)
     expect(isDlcDirty(useApp.getState().app)).toBe(false)
   })
+
+  it('updates shortcut settings, persists toggle state, and restores default bindings', async () => {
+    const { useApp } = await import('../src/renderer/src/store')
+    await useApp.getState().init()
+
+    const cur = useApp.getState().app.settings.shortcuts
+    expect(cur.enabled).toBe(true)
+    expect(cur.bindings.save).toBe('Ctrl+S')
+
+    await useApp.getState().updateSettings({
+      shortcuts: {
+        enabled: false,
+        bindings: { ...cur.bindings, save: 'Ctrl+Shift+S', remove: '' }
+      }
+    })
+    expect(useApp.getState().app.settings.shortcuts.enabled).toBe(false)
+    expect(useApp.getState().app.settings.shortcuts.bindings.save).toBe('Ctrl+Shift+S')
+    expect(useApp.getState().app.settings.shortcuts.bindings.remove).toBe('')
+
+    useApp.getState().resetShortcuts()
+    expect(useApp.getState().app.settings.shortcuts.enabled).toBe(false)
+    expect(useApp.getState().app.settings.shortcuts.bindings.save).toBe('Ctrl+S')
+    expect(useApp.getState().app.settings.shortcuts.bindings.remove).toBe('Delete')
+  })
+
+  it('undoes and redoes toggle/remove/move edits and clears focus on setSelection([])', async () => {
+    const { useApp } = await import('../src/renderer/src/store')
+    const modA = makeMod('mod/a.mod', 'Mod A')
+    const modB = makeMod('mod/b.mod', 'Mod B')
+    backend.setMods([modA, modB])
+    backend.setState({
+      ...defaultState(),
+      activePlaysetId: 'p1',
+      playsets: [
+        {
+          id: 'p1',
+          name: 'P',
+          mods: [
+            { modId: modA.id, enabled: true },
+            { modId: modB.id, enabled: true }
+          ],
+          savedMods: [
+            { modId: modA.id, enabled: true },
+            { modId: modB.id, enabled: true }
+          ],
+          savedName: 'P',
+          createdAt: 1,
+          updatedAt: 1
+        }
+      ]
+    })
+
+    await useApp.getState().init()
+
+    useApp.getState().setEnabled([modA.id], false)
+    expect(useApp.getState().app.playsets[0].mods[0].enabled).toBe(false)
+    useApp.getState().undo()
+    expect(useApp.getState().app.playsets[0].mods[0].enabled).toBe(true)
+    useApp.getState().redo()
+    expect(useApp.getState().app.playsets[0].mods[0].enabled).toBe(false)
+
+    useApp.getState().moveBy([modA.id], 1)
+    expect(useApp.getState().app.playsets[0].mods.map((m) => m.modId)).toEqual([modB.id, modA.id])
+    useApp.getState().undo()
+    expect(useApp.getState().app.playsets[0].mods.map((m) => m.modId)).toEqual([modA.id, modB.id])
+
+    useApp.getState().removeFromPlayset([modA.id])
+    expect(useApp.getState().app.playsets[0].mods.map((m) => m.modId)).toEqual([modB.id])
+    useApp.getState().undo()
+    expect(useApp.getState().app.playsets[0].mods.map((m) => m.modId)).toEqual([modA.id, modB.id])
+
+    useApp.getState().select(modA.id, 'single', [modA.id, modB.id])
+    expect(useApp.getState().focused).toBe(modA.id)
+    useApp.getState().setSelection([])
+    expect(useApp.getState().selection).toEqual([])
+    expect(useApp.getState().focused).toBeNull()
+    expect(useApp.getState().anchor).toBeNull()
+  })
 })
 
 describe('analysis and html helpers', () => {

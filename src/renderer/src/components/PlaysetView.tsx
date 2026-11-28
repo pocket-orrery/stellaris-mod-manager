@@ -11,8 +11,8 @@ import {
 } from '@dnd-kit/core'
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { memo, useCallback, useEffect, useMemo, useState, type KeyboardEvent, type MouseEvent } from 'react'
-import type { Density, ModInfo, PlaysetEntry } from '../../../shared/types'
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
+import { formatShortcut, matchesShortcut, type Density, type ModInfo, type PlaysetEntry } from '../../../shared/types'
 import { api } from '../api'
 import { gameVersionOf, hasIssue, matchesSearch, ROW_THUMB, usePlaysetAnalysis, workshopUrl, type ModIssues } from '../analysis'
 import { useT, type Translate } from '../i18n'
@@ -25,6 +25,15 @@ import { SidePanel } from './SidePanel'
 import { Button, ContextMenu, DensityToggle, EmptyState, Menu, SearchBox, Segmented, SourceBadge, Thumb, type MenuItem } from './ui'
 
 type Filter = 'all' | 'enabled' | 'disabled' | 'issues'
+
+const NON_TEXT_INPUTS = new Set(['checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'color'])
+function isTextInput(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false
+  if (target.isContentEditable) return true
+  if (target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') return true
+  if (target instanceof HTMLInputElement) return !NON_TEXT_INPUTS.has(target.type.toLowerCase())
+  return false
+}
 
 /** Prominent notice shown while the active playset has unsaved changes. */
 export function UnsavedBanner() {
@@ -79,6 +88,7 @@ export function PlaysetView() {
   const conflicts = useApp((s) => s.conflicts)
   const busy = useApp((s) => s.busy)
   const density = useApp((s) => s.app.settings.density)
+  const shortcuts = useApp((s) => s.app.settings.shortcuts)
   const env = useApp((s) => s.env)
   const title = useModTitle()
   const s = useApp.getState
@@ -139,6 +149,13 @@ export function PlaysetView() {
     if (!still) setOpenIssue(null)
   }, [analysis, openIssue, modsById, env, t, depTitle])
   const conflictsStale = conflicts && conflicts.orderKey !== entries.filter((e) => e.enabled && modsById.has(e.modId)).map((e) => e.modId).join('|')
+  const keyHandlerRef = useRef<(e: globalThis.KeyboardEvent) => void>(() => {})
+  useEffect(() => {
+    const fn = (e: globalThis.KeyboardEvent) => keyHandlerRef.current(e)
+    window.addEventListener('keydown', fn)
+    return () => window.removeEventListener('keydown', fn)
+  }, [])
+  keyHandlerRef.current = () => {}
 
   if (!playset) {
     return (
@@ -187,41 +204,54 @@ export function PlaysetView() {
     s().removeFromPlayset(ids)
   }
 
-  const onKeyDown = (e: KeyboardEvent) => {
-    if ((e.target as HTMLElement).tagName === 'INPUT') return
-    const mod = e.ctrlKey || e.metaKey
-    if (mod && e.key.toLowerCase() === 's') {
+  keyHandlerRef.current = (e) => {
+    if (!shortcuts.enabled) return
+    if (s().dialog || ctx || openIssue || document.querySelector('[role="menu"], [role="dialog"], .issue-popover')) return
+    if (isTextInput(e.target)) return
+    const b = shortcuts.bindings
+    if (matchesShortcut(e, b.save)) {
       e.preventDefault()
       void s().saveActive()
-    } else if (mod && e.key.toLowerCase() === 'z') {
+    } else if (matchesShortcut(e, b.undo)) {
       e.preventDefault()
-      if (e.shiftKey) s().redo()
-      else s().undo()
-    } else if (mod && e.key.toLowerCase() === 'y') {
+      s().undo()
+    } else if (matchesShortcut(e, b.redo)) {
       e.preventDefault()
       s().redo()
-    } else if (mod && e.key.toLowerCase() === 'a') {
+    } else if (matchesShortcut(e, b.selectAll)) {
       e.preventDefault()
       s().setSelection(visibleIds)
-    } else if (e.key === 'Delete' && sel.length) {
+    } else if (sel.length && matchesShortcut(e, b.remove)) {
       e.preventDefault()
       void removeSel(sel)
-    } else if (e.key === ' ' && sel.length) {
+    } else if (sel.length && matchesShortcut(e, b.toggleEnabled)) {
       e.preventDefault()
       const anyDisabled = entries.some((x) => sel.includes(x.modId) && !x.enabled)
       s().setEnabled(sel, anyDisabled)
-    } else if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && sel.length && !filtering) {
+    } else if (sel.length && !filtering && matchesShortcut(e, b.moveUp)) {
       e.preventDefault()
-      s().moveBy(sel, e.key === 'ArrowUp' ? -1 : 1)
+      s().moveBy(sel, -1)
       s().scrollToFocused()
-    } else if (!e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && visibleIds.length) {
+    } else if (sel.length && !filtering && matchesShortcut(e, b.moveDown)) {
+      e.preventDefault()
+      s().moveBy(sel, 1)
+      s().scrollToFocused()
+    } else if (matchesShortcut(e, b.clearSelection)) {
+      e.preventDefault()
+      s().setSelection([])
+    } else if (
+      !e.altKey &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      (e.key === 'ArrowUp' || e.key === 'ArrowDown') &&
+      visibleIds.length &&
+      !(e.target instanceof HTMLElement && e.target.closest('.side-panel'))
+    ) {
       e.preventDefault()
       const cur = focused ? visibleIds.indexOf(focused) : -1
       const next = visibleIds[Math.max(0, Math.min(visibleIds.length - 1, cur + (e.key === 'ArrowUp' ? -1 : 1)))]
       s().select(next, e.shiftKey ? 'range' : 'single', visibleIds)
       document.getElementById(`row-${next}`)?.scrollIntoView({ block: 'nearest' })
-    } else if (e.key === 'Escape') {
-      s().setSelection([])
     }
   }
 
@@ -260,7 +290,7 @@ export function PlaysetView() {
 
   return (
     <div className={`playset-view ${showAdd ? 'with-add' : ''}`}>
-      <section className="main-col" onKeyDown={onKeyDown}>
+      <section className="main-col">
         <div className="view-head">
           <div>
             <h2>{playset.name}</h2>
@@ -294,8 +324,20 @@ export function PlaysetView() {
           />
           <div className="toolbar-spacer" />
           <DensityToggle />
-          <Button icon="undo" title={`${t('undo')} (Ctrl+Z)`} disabled={!history?.past.length} onClick={() => s().undo()} variant="ghost" />
-          <Button icon="redo" title={`${t('redo')} (Ctrl+Y)`} disabled={!history?.future.length} onClick={() => s().redo()} variant="ghost" />
+          <Button
+            icon="undo"
+            title={shortcuts.enabled && shortcuts.bindings.undo ? `${t('undo')} (${formatShortcut(shortcuts.bindings.undo)})` : t('undo')}
+            disabled={!history?.past.length}
+            onClick={() => s().undo()}
+            variant="ghost"
+          />
+          <Button
+            icon="redo"
+            title={shortcuts.enabled && shortcuts.bindings.redo ? `${t('redo')} (${formatShortcut(shortcuts.bindings.redo)})` : t('redo')}
+            disabled={!history?.future.length}
+            onClick={() => s().redo()}
+            variant="ghost"
+          />
           <Menu
             icon="sort"
             label={t('sortMenu')}

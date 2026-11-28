@@ -1,5 +1,7 @@
 appId: com.stellaris-mod-manager
 productName: Stellaris Mod Manager
+copyright: ""
+afterPack: scripts/clear-exe-company.cjs
 directories:
   output: release/${version}
   buildResources: build
@@ -12,10 +14,9 @@ electronLanguages:
   - zh-CN
 win:
   icon: build/icon.ico
+  artifactName: ${productName}-${version}-win-${arch}.${ext}
   target:
-    - target: nsis
-      arch: [x64]
-    - target: portable
+    - target: zip
       arch: [x64]
 nsis:
   oneClick: false
